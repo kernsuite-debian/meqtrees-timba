@@ -1,0 +1,28 @@
+Description: Return the module loaded from a script path
+ The Python 3.12 port replaced imp.load_source() with importlib, but loaded
+ the module into a temporary name and returned None, so pynodes such as
+ StefCal could not be created ("class StefCalNode not found").
+Author: KERN packaging <packaging@kernsuite.info>
+Forwarded: no
+Last-Update: 2026-11-27
+---
+diff --git a/MeqServer/src/meqkernel.py b/MeqServer/src/meqkernel.py
+index c81c5b0..d6a7e84 100644
+--- a/MeqServer/src/meqkernel.py
++++ b/MeqServer/src/meqkernel.py
+@@ -185,10 +185,12 @@ def _import_script_or_module (script,modname=None,force_reload=False):
+         if module is None:
+           try:
+             import types
+-            loader = importlib.machinery.SourceFileLoader(modname, filename if text is None else infile.name)
++            loader = importlib.machinery.SourceFileLoader(modname, filename)
+             spec = importlib.util.spec_from_loader(loader.name, loader)
+-            _tdlmod = importlib.util.module_from_spec(spec)
+-            loader.exec_module(_tdlmod)
++            module = importlib.util.module_from_spec(spec)
++            # register before executing, as imp.load_source() did
++            sys.modules[modname] = module
++            loader.exec_module(module)
+             _imported_scripts[filename] = (module,_import_counter);
+           finally:
+             infile.close();
