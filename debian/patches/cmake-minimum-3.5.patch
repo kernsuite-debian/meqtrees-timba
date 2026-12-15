@@ -1,0 +1,58 @@
+Description: Build with CMake 4
+ CMake 4 (Ubuntu 26.04) removed compatibility with cmake_minimum_required
+ below 3.5, and the FindPythonInterp/FindPythonLibs modules (CMP0148).
+ Declare 3.5...3.31 and ship small replacements for the two modules,
+ based on FindPython3, that set the variables the build uses.
+ Also build with C++20, which casacore 3.8's headers require.
+Author: KERN packaging <packaging@kernsuite.info>
+Forwarded: no
+Last-Update: 2026-12-02
+---
+--- a/CMakeLists.txt
++++ b/CMakeLists.txt
+@@ -1,5 +1,5 @@
+ # -- cmake setup info
+-cmake_minimum_required(VERSION 2.8)
++cmake_minimum_required(VERSION 3.5...3.31)
+ 
+ # Meqtrees CMake Build File
+ project(meqtrees CXX C)
+@@ -125,7 +125,7 @@ endif(CASAREST_FOUND)
+ add_definitions(-DUSE_STD_COMPLEX -DMAKE_LOFAR_SYMBOLS_GLOBAL -DUSE_THREADS -fPIC)
+ SET(CPP_PLATFORM_LIBS ${CMAKE_THREAD_LIBS_INIT})
+ if(CMAKE_COMPILER_IS_GNUCC)
+-    add_definitions(-Wno-deprecated -D_GNU_SOURCE -Wno-unknown-pragmas -std=c++17 -Wfatal-errors)
++    add_definitions(-Wno-deprecated -D_GNU_SOURCE -Wno-unknown-pragmas -std=c++20 -Wfatal-errors)
+     list(APPEND CPP_PLATFORM_LIBS util dl)
+ endif(CMAKE_COMPILER_IS_GNUCC)
+ IF(APPLE)
+--- /dev/null
++++ b/cmake/FindPythonInterp.cmake
+@@ -0,0 +1,11 @@
++# CMake >= 3.27 dropped FindPythonInterp (policy CMP0148). This replacement
++# uses FindPython3 and sets the variables the old module provided.
++find_package(Python3 COMPONENTS Interpreter QUIET)
++set(PYTHON_EXECUTABLE ${Python3_EXECUTABLE})
++set(PYTHON_VERSION_STRING ${Python3_VERSION})
++set(PYTHON_VERSION_MAJOR ${Python3_VERSION_MAJOR})
++set(PYTHON_VERSION_MINOR ${Python3_VERSION_MINOR})
++set(PYTHON_VERSION_PATCH ${Python3_VERSION_PATCH})
++include(FindPackageHandleStandardArgs)
++find_package_handle_standard_args(PythonInterp
++    REQUIRED_VARS PYTHON_EXECUTABLE VERSION_VAR PYTHON_VERSION_STRING)
+--- /dev/null
++++ b/cmake/FindPythonLibs.cmake
+@@ -0,0 +1,13 @@
++# CMake >= 3.27 dropped FindPythonLibs (policy CMP0148). This replacement
++# uses FindPython3 and sets the variables the old module provided.
++find_package(Python3 COMPONENTS Interpreter Development QUIET)
++set(PYTHON_LIBRARIES ${Python3_LIBRARIES})
++set(PYTHON_LIBRARY ${Python3_LIBRARIES})
++set(PYTHON_INCLUDE_DIRS ${Python3_INCLUDE_DIRS})
++set(PYTHON_INCLUDE_DIR ${Python3_INCLUDE_DIRS})
++set(PYTHON_INCLUDE_PATH ${Python3_INCLUDE_DIRS})
++set(PYTHONLIBS_VERSION_STRING ${Python3_VERSION})
++include(FindPackageHandleStandardArgs)
++find_package_handle_standard_args(PythonLibs
++    REQUIRED_VARS PYTHON_LIBRARIES PYTHON_INCLUDE_DIRS
++    VERSION_VAR PYTHONLIBS_VERSION_STRING)

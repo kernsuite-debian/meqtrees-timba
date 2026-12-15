@@ -1,3 +1,14 @@
+meqtrees-timba (1.11-3kern1) resolute; urgency=medium
+
+  [ Athanaseus Javas Ramaila ]
+  * Build for resolute with CMake 4 and casacore 3.8.
+  * Drop six.
+  * Depend on python3-astro-kittens.
+  * Move the PyQt5 GUI dependencies to Suggests.
+  * Drop Boost.System, gone from Boost 1.90.
+
+ -- KERN packaging <packaging@kernsuite.info>  Tue, 01 Dec 2026 23:23:45 +0200
+
 meqtrees-timba (1.11-2kern1) noble; urgency=medium
 
   [ Athanaseus Javas Ramaila ]

@@ -1,0 +1,124 @@
+Description: Drop the six dependency
+ Timba only used six.PY2/six.PY3 to choose between Python 2 and 3 code
+ paths, and never declared python3-six. Python 3 is the only supported
+ version, so use the constants directly.
+Author: KERN packaging <packaging@kernsuite.info>
+Forwarded: no
+Last-Update: 2026-12-02
+---
+--- a/MeqServer/src/meqkernel.py
++++ b/MeqServer/src/meqkernel.py
+@@ -47,8 +47,7 @@ except:
+     except:
+       raise ImportError("Failed to import dl or one of its successors")
+ # not compatible with python 3 + pyqt4 binaries
+-import six
+-if six.PY2:
++if False:
+   sys.setdlopenflags(dl.RTLD_NOW | dl.RTLD_GLOBAL if hasattr(dl, "RTLD_NOW") else dl.RTLD_GLOBAL);
+ 
+ 
+--- a/OCTOPython/src/dmi.py
++++ b/OCTOPython/src/dmi.py
+@@ -43,8 +43,7 @@ except:
+     except:
+       raise ImportError("Failed to import dl module or one of its successors!")
+ # not compatible with python 3 + pyqt4 binaries
+-import six
+-if six.PY2:
++if False:
+   sys.setdlopenflags(dl.RTLD_NOW | dl.RTLD_GLOBAL if hasattr(dl, "RTLD_NOW") else dl.RTLD_GLOBAL);
+ 
+ import string
+@@ -68,8 +67,8 @@ class hiid (tuple):
+     sep = str(kw.get('sep','._'));           # use '.' separator by default
+     mylist = ();
+     for x in args:
+-      if six.PY2 and isinstance(x, unicode): x = x.encode("UTF-8")
+-      if six.PY3 and isinstance(x, bytes): x = str(x, encoding="UTF-8")
++      if False and isinstance(x, unicode): x = x.encode("UTF-8")
++      if True and isinstance(x, bytes): x = str(x, encoding="UTF-8")
+       if isinstance(x, str):            # a string? Use HIID mapping functions
+         v = Timba.octopython.str_to_hiid(x,sep)
+         mylist = mylist + v
+@@ -165,8 +164,8 @@ def dmize_object (obj):
+     return obj
+   # else expect object of supported type, returned as-is
+   
+-  if six.PY2 and isinstance(obj, unicode): obj = obj.encode("UTF-8")
+-  if six.PY3 and isinstance(obj, bytes): obj = str(obj, encoding="UTF-8")
++  if False and isinstance(obj, unicode): obj = obj.encode("UTF-8")
++  if True and isinstance(obj, bytes): obj = str(obj, encoding="UTF-8")
+   if type(obj) in _dmi_typename_map:
+     return obj
+  
+@@ -524,7 +523,7 @@ def is_scalar (x):
+ _dmi_baseclasses = { dmilist:'DMIList',record:'DMIRecord',array_class:'DMINumArray' };
+ 
+ # map of other python DMI types to DMI type names
+-if six.PY2:
++if False:
+   _dmi_typename_map = { bool:'bool', int:'int', long:'long', float:'double',
+                         complex:'dcomplex', str:'string', hiid:'DMIHIID',
+                         np.float64: "double",
+@@ -547,8 +546,8 @@ def dmi_typename (x,strict=False):
+   """returns the DMI type name of its argument.
+   If argument is not of a known DMI type, raises KeyError if strict=True, or 
+   returns None."""
+-  if six.PY2 and isinstance(x, unicode): x = x.encode("UTF-8")
+-  if six.PY3 and isinstance(x, bytes): x = str(x, encoding="UTF-8")
++  if False and isinstance(x, unicode): x = x.encode("UTF-8")
++  if True and isinstance(x, bytes): x = str(x, encoding="UTF-8")
+   
+   nm = _dmi_typename_map.get(type(x),None);
+   if strict and nm is None:
+--- a/OCTOPython/src/octopussy.py
++++ b/OCTOPython/src/octopussy.py
+@@ -45,8 +45,7 @@ except:
+     except:
+       raise ImportError("Failed to import dl module or one of its successors!")
+ # not compatible with python 3 + pyqt4 binaries
+-import six
+-if six.PY2:
++if False:
+   sys.setdlopenflags(dl.RTLD_NOW | dl.RTLD_GLOBAL if hasattr(dl, "RTLD_NOW") else dl.RTLD_GLOBAL);
+ 
+ import Timba
+@@ -160,10 +159,9 @@ class proxy_wp(octopython.proxy_wp,verbo
+   def send (self,msg,to,payload=None,priority=0):
+     "sends message to recepient";
+     def _ensure_utf8(x):
+-      import six
+-      if six.PY2 and isinstance(x, unicode):
++      if False and isinstance(x, unicode):
+         return x.encode("UTF-8")
+-      elif six.PY3 and isinstance(x, str):
++      elif True and isinstance(x, str):
+         return bytes(x, encoding="UTF-8")   
+       else: 
+         return x
+--- a/PyApps/src/TDL/Compile.py
++++ b/PyApps/src/TDL/Compile.py
+@@ -39,7 +39,6 @@ import traceback
+ import os
+ import os.path
+ import inspect
+-import six
+ 
+ from importlib import reload
+ import importlib.machinery
+--- a/PyApps/src/Trut/Main.py
++++ b/PyApps/src/Trut/Main.py
+@@ -101,10 +101,10 @@ class TrutLogger (object):
+     _dprint(2,"merging in logfile",logfile);
+     if logfile is None:
+       return None;
+-    import six, io
++    import io
+     if isinstance(logfile,str):
+       self.fileobj.writelines(open(logfile,'r'));
+-    elif isinstance(logfile, file if six.PY2 else io.IOBase):
++    elif isinstance(logfile, file if False else io.IOBase):
+       # logfile.seek(0);
+       # for line in logfile:
+       #   _dprint(0,os.getpid(),"merging from",logfile,line);

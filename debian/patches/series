@@ -1,1 +1,3 @@
 fix-script-import.patch
+cmake-minimum-3.5.patch
+drop-six.patch

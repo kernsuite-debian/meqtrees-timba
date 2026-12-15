@@ -17,7 +17,6 @@ Build-Depends:
  libblas-dev,
  libqdbm-dev,
  libboost-thread-dev,
- libboost-system-dev,
  python3-numpy
 Standards-Version: 4.7.2.0
 Homepage: http://www.astron.nl/meqwiki/MeqTrees
@@ -38,7 +37,8 @@ Description: implementing and solving arbitrary Measurement Equations
 Package: python3-meqtrees-timba
 Architecture: any
 Depends: ${shlibs:Depends}, ${python3:Depends}, ${misc:Depends},
- libmeqtrees-timba0, python3-pyqt5, python3-qwt
+ libmeqtrees-timba0, python3-astro-kittens
+Suggests: python3-pyqt5, python3-qwt
 Description: implementing and solving arbitrary Measurement Equations
  MeqTrees is a software package for implementing Measurement Equations. This
  makes it uniquely suited for simulation and calibration of radioastronomical
